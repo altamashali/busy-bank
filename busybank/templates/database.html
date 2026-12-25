@@ -1,0 +1,42 @@
+{% extends "admin_base.html" %}
+{% block title %}Database | Busy Bank admin{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>Database</h1>
+  <nav class="segments" aria-label="Tables">
+    {% for name, count in tables.items() %}
+    <a href="{{ url_for('bank.database', table=name) }}" {% if name == table %}aria-current="page"{% endif %}>{{ name }} <span class="count">{{ count }}</span></a>
+    {% endfor %}
+  </nav>
+</div>
+<section class="card">
+  {% if rows %}
+  <div class="scroll">
+    <table class="data">
+      <thead><tr>{% for column in columns %}<th {% if column.endswith("_cents") %}class="num"{% endif %}>{{ column }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+        {% for value in row %}
+          {% set column = columns[loop.index0] %}
+          {% if value is none %}<td class="muted">NULL</td>
+          {% elif column.endswith("_cents") %}<td class="num">{{ value }} <span class="muted">{{ money(value) }}</span></td>
+          {% elif column == "password_hash" %}<td title="{{ value }}">{{ value[:24] }}…</td>
+          {% else %}<td>{{ value }}</td>{% endif %}
+        {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">This table has no rows yet.</p>{% endif %}
+</section>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page_number > 1 %}<a class="button quiet" href="{{ url_for('bank.database', table=table, page=page_number - 1) }}">Newer rows</a>{% endif %}
+  <span>Page {{ page_number }} of {{ pages }}</span>
+  {% if page_number < pages %}<a class="button quiet" href="{{ url_for('bank.database', table=table, page=page_number + 1) }}">Older rows</a>{% endif %}
+</nav>
+{% endif %}
+<p class="fine">Read-only, newest rows first. Money is stored in whole cents, passwords as one-way hashes. File: <code>{{ path }}</code></p>
+{% endblock %}

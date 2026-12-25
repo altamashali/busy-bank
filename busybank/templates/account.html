@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% macro amount_field(id, button) %}
+<label for="{{ id }}-amount">Amount</label>
+<div class="amount">
+  <span aria-hidden="true">$</span>
+  <input id="{{ id }}-amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"
+         aria-describedby="{{ id }}-message" required>
+</div>
+<p class="message" id="{{ id }}-message" role="alert" hidden></p>
+<button class="button primary wide">{{ button }}</button>
+{% endmacro %}
+{% block title %}Your account | Busy Bank{% endblock %}
+{% block main %}
+<div class="account-grid">
+  <div>
+    <section class="balance" aria-labelledby="balance-label">
+      <h1 id="balance-label">Your balance</h1>
+      <p class="figure" id="balance">{{ money(state.balance_cents) }}</p>
+    </section>
+
+    <section class="card">
+      <div class="segments" role="tablist" aria-label="Move money">
+        <button role="tab" id="tab-send" aria-controls="panel-send" aria-selected="true">Send</button>
+        <button role="tab" id="tab-deposit" aria-controls="panel-deposit" aria-selected="false" tabindex="-1">Deposit</button>
+        <button role="tab" id="tab-withdraw" aria-controls="panel-withdraw" aria-selected="false" tabindex="-1">Withdraw</button>
+      </div>
+
+      <form id="panel-send" role="tabpanel" aria-labelledby="tab-send" data-action="send" data-spends novalidate>
+        <label for="recipient">Send to</label>
+        <div id="recipient-search">
+          <input id="recipient" autocomplete="off" autocapitalize="none" spellcheck="false"
+                 placeholder="Name or username" aria-describedby="recipient-status">
+          <ul id="recipient-results" class="results" aria-label="Matching customers" hidden></ul>
+          <p class="hint" id="recipient-status" aria-live="polite"></p>
+        </div>
+        <div id="recipient-picked" class="picked" hidden>
+          <span><strong id="picked-name"></strong> <span class="muted" id="picked-username"></span></span>
+          <button type="button" class="button quiet" id="recipient-change">Change</button>
+        </div>
+        {{ amount_field("send", "Send money") }}
+      </form>
+
+      <form id="panel-deposit" role="tabpanel" aria-labelledby="tab-deposit" data-action="deposit" novalidate hidden>
+        {{ amount_field("deposit", "Deposit money") }}
+      </form>
+
+      <form id="panel-withdraw" role="tabpanel" aria-labelledby="tab-withdraw" data-action="withdraw" data-spends novalidate hidden>
+        {{ amount_field("withdraw", "Withdraw money") }}
+      </form>
+    </section>
+  </div>
+
+  <aside class="card" aria-labelledby="activity-title">
+    <h2 id="activity-title">Notifications</h2>
+    <ol class="feed" id="feed"></ol>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="state">{{ state|tojson }}</script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='account.js') }}"></script>
+{% endblock %}

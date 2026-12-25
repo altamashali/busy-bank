@@ -1,0 +1,27 @@
+{% extends "admin_base.html" %}
+{% block title %}Activity | Busy Bank admin{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>Activity</h1>
+  <div>
+    <label for="activity-type">Show</label>
+    <select id="activity-type">
+      <option value="">All activity</option>
+      <option value="transfer">Transfers</option>
+      <option value="deposit">Customer deposits</option>
+      <option value="withdraw">Withdrawals</option>
+      <option value="signup">New accounts</option>
+      <option value="fund">Bank fund</option>
+    </select>
+  </div>
+</div>
+<section class="card">
+  <ol class="feed wide-feed" id="feed"></ol>
+</section>
+<p class="fine">Shows the latest 100. The full history is in the <a href="{{ url_for('bank.database', table='transactions') }}">transactions table</a>.</p>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="state">{{ state|tojson }}</script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}

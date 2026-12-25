@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+{% block title %}Overview | Busy Bank admin{% endblock %}
+{% block main %}
+<section class="vault">
+  <div>
+    <h1>Cash in stock</h1>
+    <p class="figure" data-money="cash"></p>
+    <dl class="split">
+      <div><dt>Bank fund</dt><dd data-money="fund"></dd></div>
+      <div><dt>Held for customers</dt><dd data-money="customers"></dd></div>
+    </dl>
+  </div>
+  <form id="fund-form" class="card" novalidate>
+    <h2>Add to the bank fund</h2>
+    <label for="fund-amount">Amount</label>
+    <div class="amount">
+      <span aria-hidden="true">$</span>
+      <input id="fund-amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"
+             aria-describedby="fund-message" required>
+    </div>
+    <p class="message" id="fund-message" role="alert" hidden></p>
+    <button class="button primary wide">Deposit to fund</button>
+  </form>
+</section>
+
+<div class="admin-grid">
+  <section class="card">
+    <h2>Top accounts by balance</h2>
+    <div class="scroll">
+      <table id="top-accounts">
+        <thead><tr><th>Customer</th><th><span class="sr-only">Share of the largest balance</span></th><th class="num">Balance</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="top-empty" hidden>No customers yet. They’ll appear here once someone creates an account.</p>
+  </section>
+  <section class="card">
+    <h2>Account stats</h2>
+    <dl class="stats">
+      <div><dt>Customer accounts</dt><dd data-count="accounts"></dd></div>
+      <div><dt>Accounts at $0.00</dt><dd data-count="empty_accounts"></dd></div>
+      <div><dt>Average balance</dt><dd data-money="average"></dd></div>
+      <div><dt>Customer deposits</dt><dd data-volume="deposits"></dd></div>
+      <div><dt>Withdrawals</dt><dd data-volume="withdrawals"></dd></div>
+      <div><dt>Transfers</dt><dd data-volume="transfers"></dd></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="state">{{ state|tojson }}</script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}
