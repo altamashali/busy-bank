@@ -68,6 +68,7 @@ If `deploy/busybank.service` changed, copy it again and run `systemctl daemon-re
 
 ## Look after it
 
+- **Search engines:** every response carries a `noindex` header, so the site stays out of search results. Check it with `curl -sI https://bank.altamashali.com | grep -i robots`.
 - **Logs:** `journalctl -u busybank -n 50`
 - **Data:** everything is in `/opt/busy-bank/instance/busybank.db`. Turn on DigitalOcean backups, or copy that file regularly.
 

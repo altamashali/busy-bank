@@ -244,6 +244,11 @@ def test_login_cookie_is_https_only_when_set(tmp_path, monkeypatch, setting, sec
     assert "HttpOnly" in cookie
 
 
+@pytest.mark.parametrize("url", ["/", "/?mode=signup", "/account", "/static/logo.svg", "/missing"])
+def test_search_engines_are_told_not_to_index(app, url):
+    assert app.test_client().get(url).headers["X-Robots-Tag"] == "noindex, nofollow"
+
+
 def test_posts_need_a_csrf_token(join):
     john = join("John")
     assert john.client.post("/api/deposit", json={"amount": "5"}).status_code == 400

@@ -56,6 +56,9 @@ def security_headers(response):
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
+    # Keeps the site out of search results. Don't also block crawlers in robots.txt:
+    # they have to load a page to see this.
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
     if request.endpoint != "static":
         response.headers["Cache-Control"] = "no-store"
     return response
