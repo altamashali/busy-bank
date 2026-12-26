@@ -16,7 +16,7 @@
     </a>
     {% block nav %}{% endblock %}
     <div class="topbar-user">
-      <span class="who">{{ g.user.name }} <span class="muted">@{{ g.user.username }}</span></span>
+      <span class="who">Welcome, {{ g.user.name }}!</span>
       <form method="post" action="{{ url_for('bank.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="button quiet">Sign out</button>

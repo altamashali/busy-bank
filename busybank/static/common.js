@@ -83,6 +83,54 @@ const Bank = (() => {
     node.classList.toggle("warning", Boolean(text));
   }
 
+  // Turns typed text into an amount like "1,234.50" and works out where the
+  // cursor belongs, so commas can change without the cursor jumping.
+  function formatAmount(raw, cursor) {
+    let kept = "";
+    let position = 0; // characters of `kept` before the cursor
+    let dot = -1;
+    [...raw].forEach((char, index) => {
+      if (char === "." && dot < 0) {
+        dot = kept.length;
+        kept += char;
+      } else if (/[0-9]/.test(char) && (dot < 0 || kept.length - dot <= 2)) {
+        kept += char;
+      }
+      if (index < cursor) position = kept.length;
+    });
+    const zeros = kept.match(/^0+(?=[0-9])/)?.[0].length ?? 0;
+    kept = kept.slice(zeros);
+    position = Math.max(0, position - zeros);
+
+    const [dollars, ...cents] = kept.split(".");
+    const text = [dollars.replace(/\B(?=([0-9]{3})+$)/g, ","), ...cents].join(".");
+    let caret = 0;
+    for (let seen = 0; seen < position; caret++) if (text[caret] !== ",") seen++;
+    return { text, caret };
+  }
+
+  document.querySelectorAll(".amount input").forEach((input) => {
+    let previous = input.value;
+    input.addEventListener("input", (event) => {
+      let raw = input.value;
+      let cursor = input.selectionStart;
+      // Deleting only a comma would put it straight back, so delete the digit beside it.
+      if (raw.length === previous.length - 1 && raw === previous.slice(0, cursor) + previous.slice(cursor + 1) && previous[cursor] === ",") {
+        if (event.inputType === "deleteContentBackward") {
+          raw = raw.slice(0, cursor - 1) + raw.slice(cursor);
+          cursor--;
+        } else if (event.inputType === "deleteContentForward") {
+          raw = raw.slice(0, cursor) + raw.slice(cursor + 1);
+        }
+      }
+      const { text, caret } = formatAmount(raw, cursor);
+      if (text !== input.value) input.value = text;
+      input.setSelectionRange(caret, caret);
+      previous = text;
+    });
+    input.form.addEventListener("reset", () => (previous = ""));
+  });
+
   // Runs a form's request once at a time and shows any problem next to the field.
   function onSubmit(form, send) {
     const message = form.querySelector(".message");

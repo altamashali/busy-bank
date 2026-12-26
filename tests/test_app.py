@@ -161,7 +161,7 @@ def test_search_by_name_or_username(join):
 
 @pytest.mark.parametrize(
     ("text", "cents"),
-    [("25", 2500), ("25.5", 2550), ("$1,000.05", 100005), (".50", 50), ("0.29", 29), ("1000000", 100_000_000)],
+    [("25", 2500), ("25.5", 2550), ("$1,000.05", 100005), (".50", 50), ("0.29", 29), ("1,234.", 123400), ("1000000", 100_000_000)],
 )
 def test_amounts_accepted(text, cents):
     assert bank.parse_amount(text) == cents

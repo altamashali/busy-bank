@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 MAX_AMOUNT_CENTS = 1_000_000_00  # per transaction
 
-_AMOUNT = re.compile(r"(?P<dollars>[0-9]{1,3}(?:,[0-9]{3})+|[0-9]*)(?:\.(?P<cents>[0-9]{1,2}))?")
+_AMOUNT = re.compile(r"(?P<dollars>[0-9]{1,3}(?:,[0-9]{3})+|[0-9]*)(?:\.(?P<cents>[0-9]{0,2}))?")
 _USERNAME = re.compile(r"[a-z0-9_.]{3,20}")
 
 
