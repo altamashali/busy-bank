@@ -4,16 +4,23 @@ A demo bank built with Flask, SQLite and plain HTML, CSS and JavaScript. It does
 
 ## Run it
 
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the packages, and Python if needed, the first time you run the app.
+
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
 cp .env.example .env   # then set the admin password in .env
-.venv/bin/python run.py
+uv run run.py
 ```
 
 Open <http://localhost:5050>. The server restarts when a Python file changes; refresh the page to see template, CSS or JS edits.
 
 The first start creates `instance/busybank.db` and the admin account (username `admin`). Its password comes from `BUSY_BANK_ADMIN_PASSWORD` in `.env`, which git ignores. It is only read when the admin account is created, so editing it later does not change an existing password.
+
+## Packages
+
+- Add one: `uv add <package>`. For a development tool, use `uv add --dev <package>`.
+- Update everything: `uv lock --upgrade`, then `uv sync`.
+
+`pyproject.toml` lists what the app needs and `uv.lock` records the exact versions. Commit both.
 
 ## See the database
 
@@ -37,7 +44,7 @@ To start over, stop the server and delete the `instance` folder.
 | `busybank/routes.py` | Pages and JSON endpoints |
 | `busybank/db.py` | Tables and the admin account |
 | `busybank/templates`, `busybank/static` | Pages, styles and scripts |
-| `tests/test_app.py` | Tests: `.venv/bin/python -m pytest` |
+| `tests/test_app.py` | Tests: `uv run pytest` |
 
 ## Before putting it online
 
