@@ -1,0 +1,24 @@
+# Copy to /etc/systemd/system/busybank.service
+[Unit]
+Description=Busy Bank
+After=network.target
+
+[Service]
+User=busybank
+Group=busybank
+WorkingDirectory=/opt/busy-bank
+Environment=BUSY_BANK_HTTPS=1
+# Don't add --preload: opening SQLite before the workers start can crash them.
+ExecStart=/opt/busy-bank/.venv/bin/gunicorn --workers 2 --no-control-socket --bind 127.0.0.1:8000 run:app
+Restart=always
+RestartSec=3
+
+# New files, like the database, are readable by this user only.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

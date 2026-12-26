@@ -44,8 +44,9 @@ To start over, stop the server and delete the `instance` folder.
 | `busybank/routes.py` | Pages and JSON endpoints |
 | `busybank/db.py` | Tables and the admin account |
 | `busybank/templates`, `busybank/static` | Pages, styles and scripts |
+| `deploy` | Server setup: service file, Nginx config and guide |
 | `tests/test_app.py` | Tests: `uv run pytest` |
 
-## Before putting it online
+## Put it online
 
-This runs on Flask's development server, on your computer only. A public version would need a production server, HTTPS, secure cookies, a limit on sign-in attempts and a strong admin password.
+`uv run run.py` starts a development server for your computer only. To run the public site at bank.altamashali.com, follow [deploy/README.md](deploy/README.md).

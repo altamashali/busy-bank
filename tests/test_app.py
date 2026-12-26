@@ -231,6 +231,19 @@ def test_database_viewer(join, admin):
     assert admin.client.get("/admin/database?table=sqlite_master").status_code == 404
 
 
+@pytest.mark.parametrize(("setting", "secure"), [("1", True), (None, False)])
+def test_login_cookie_is_https_only_when_set(tmp_path, monkeypatch, setting, secure):
+    monkeypatch.delenv("BUSY_BANK_HTTPS", raising=False)
+    if setting:
+        monkeypatch.setenv("BUSY_BANK_HTTPS", setting)
+    app = create_app(
+        {"DATABASE": str(tmp_path / "c.db"), "SECRET_KEY": "test", "ADMIN_PASSWORD": ADMIN_PASSWORD}
+    )
+    cookie = app.test_client().get("/").headers["Set-Cookie"]
+    assert ("Secure" in cookie) == secure
+    assert "HttpOnly" in cookie
+
+
 def test_posts_need_a_csrf_token(join):
     john = join("John")
     assert john.client.post("/api/deposit", json={"amount": "5"}).status_code == 400
