@@ -144,19 +144,28 @@ def test_overdrawn_transfer_changes_nothing(join):
     assert jane.state()["balance_cents"] == 0
 
 
-def test_search_by_name_or_username(join):
-    john = join("John Smith", "jsmith")
-    join("Johnny Doe", "jd_1")
-    join("Jane", "jane")
+def test_send_finds_people_by_full_name_or_username(join):
+    john = join("John")
+    jane = join("Jane Lee", "jlee")
+    john.api("/api/deposit", amount="100")
+    for to in ("jlee", "JLEE", "@jlee", "Jane Lee", "  jane   lee "):
+        assert john.api("/api/send", to=to, amount="1").status_code == 200, to
+    assert jane.state()["balance_cents"] == 500
+    for to in ("jane", "jle", "j%", "jl_e", "@Jane Lee"):  # near misses never match
+        response = john.api("/api/send", to=to, amount="1")
+        assert response.status_code == 400 and "No customer matches" in response.json["error"], to
+    assert john.state()["balance_cents"] == 9500
 
-    def found(query):
-        response = john.client.get("/api/customers", query_string={"q": query})
-        return [customer["username"] for customer in response.json]
 
-    assert found("JOHN") == ["jd_1"]  # never yourself
-    assert found("jd_") == ["jd_1"]
-    assert found("j") == ["jane", "jd_1"]
-    assert found("admin") == found("%") == found("") == []
+def test_send_asks_for_a_username_when_a_name_is_shared(join):
+    john = join("John")
+    join("Sam", "sam1")
+    sam = join("Sam", "sam")
+    john.api("/api/deposit", amount="10")
+    refused = john.api("/api/send", to="sam", amount="5")
+    assert refused.status_code == 400 and "More than one customer" in refused.json["error"]
+    assert john.api("/api/send", to="@sam", amount="5").status_code == 200
+    assert sam.state()["balance_cents"] == 500
 
 
 @pytest.mark.parametrize(

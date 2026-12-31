@@ -177,12 +177,6 @@ def api_account():
     return jsonify(account_state())
 
 
-@bp.get("/api/customers")
-@requires("customer")
-def api_customers():
-    return jsonify(bank.search_customers(get_db(), request.args.get("q"), g.user["id"]))
-
-
 @bp.post("/api/deposit")
 @requires("customer")
 def api_deposit():

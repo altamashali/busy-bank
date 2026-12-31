@@ -133,18 +133,6 @@ input:focus, select:focus { outline: 2px solid var(--green); outline-offset: 0; 
 
 .account-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 
-.results { margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.results li + li { border-top: 1px solid var(--line); }
-.results button {
-  width: 100%; min-height: 48px; padding: 10px 14px;
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px;
-  border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; overflow-wrap: anywhere;
-}
-.results button:hover, .results button:focus-visible { background: var(--tint); }
-.results button:focus-visible { outline-offset: -3px; box-shadow: none; outline-color: var(--green); }
-.picked { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 14px; border-radius: var(--radius); background: var(--tint); overflow-wrap: anywhere; }
-.picked .button { background: var(--surface); }
-
 /* Activity feed */
 
 /* The side padding leaves room for the highlight without moving the rows. */

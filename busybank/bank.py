@@ -115,26 +115,32 @@ def authenticate(db, username, password):
     return user
 
 
-def search_customers(db, query, exclude_id, limit=8):
-    query = (query or "").strip().removeprefix("@")
-    if not query:
-        return []
-    escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    rows = db.execute(
-        r"""SELECT name, username FROM users
-            WHERE is_admin = 0 AND id != :me
-              AND (name LIKE :contains ESCAPE '\' OR username LIKE :contains ESCAPE '\')
-            ORDER BY username = :exact DESC, name LIKE :starts ESCAPE '\' DESC, name, username
-            LIMIT :limit""",
-        {
-            "me": exclude_id,
-            "contains": f"%{escaped}%",
-            "starts": f"{escaped}%",
-            "exact": query,
-            "limit": limit,
-        },
-    )
-    return [dict(row) for row in rows]
+def find_recipient(db, typed, sender_id):
+    """Find the one customer whose full name or username was typed.
+
+    Only whole matches count: money should never go to a near miss. Several
+    people can share a name, so "@john" always means the username.
+    """
+    typed = " ".join((typed or "").split())
+    username = typed.removeprefix("@")
+    if not username:
+        raise BankError("Enter the name or username of the person to send to.")
+    matches = db.execute(
+        """SELECT id, name FROM users
+           WHERE is_admin = 0
+             AND (username = :username OR (:by_name AND name = :typed COLLATE NOCASE))""",
+        {"username": username, "typed": typed, "by_name": username == typed},
+    ).fetchall()
+    others = [row for row in matches if row["id"] != sender_id]
+    if len(others) == 1:
+        return others[0]
+    if others:
+        raise BankError(
+            f"More than one customer matches “{typed}”. Enter their username with an @, like @jane."
+        )
+    if matches:
+        raise BankError("You can't send money to yourself.")
+    raise BankError(f"No customer matches “{typed}”. Enter their full name or username.")
 
 
 # Moving money
@@ -152,16 +158,9 @@ def withdraw(db, user_id, cents):
         _record(db, "withdraw", user_id, cents)
 
 
-def transfer(db, sender_id, username, cents):
+def transfer(db, sender_id, to, cents):
     with _atomic(db):
-        recipient = db.execute(
-            "SELECT id, name FROM users WHERE username = ? AND is_admin = 0",
-            ((username or "").strip(),),
-        ).fetchone()
-        if recipient is None:
-            raise BankError("Choose who to send to from the search results.")
-        if recipient["id"] == sender_id:
-            raise BankError("You can't send money to yourself.")
+        recipient = find_recipient(db, to, sender_id)
         _debit(db, sender_id, cents, "send")
         _credit(db, recipient["id"], cents)
         _record(db, "transfer", sender_id, cents, recipient["id"])
